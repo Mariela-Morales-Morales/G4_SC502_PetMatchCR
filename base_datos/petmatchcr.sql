@@ -12,7 +12,7 @@ CREATE TABLE especies (
 CREATE TABLE usuarios (
     id_usuario INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(100) NOT NULL,
-    correo VARCHAR(120) NOT NULL,
+    correo VARCHAR(120) UNIQUE NOT NULL,
     contrasena VARCHAR(255) NOT NULL,
     telefono VARCHAR(20),
     rol VARCHAR(30) NOT NULL

@@ -44,7 +44,7 @@ function mostrarResumenAdmin() {
     estadisticas.innerHTML = "";
 
     const totales = [
-        { titulo: "Usuarios de ejemplo", cantidad: usuariosDemoAdmin.length, enlace: "usuarios.html" },
+        { titulo: "Usuarios de ejemplo", cantidad: usuariosDemoAdmin.length, enlace: "usuarios.php" },
         { titulo: "Mascotas de ejemplo", cantidad: mascotasDemoAdmin.length, enlace: "mascotas.html" },
         { titulo: "Solicitudes de ejemplo", cantidad: solicitudesEjemplo.length, enlace: "solicitudes.html" }
     ];
