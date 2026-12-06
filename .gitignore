@@ -1,2 +1,3 @@
-# Credenciales locales de MySQL: no publicar
+.vs/
+# Credenciales locales de MySQL
 /config/conexion.php

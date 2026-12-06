@@ -5,7 +5,7 @@
 $host = "localhost";
 $dbname = "petmatchcr";
 $user = "root";
-$password = "TU_CONTRASENA_MYSQL";
+$password = "1234";
 
 try {
     $conexion = new PDO(

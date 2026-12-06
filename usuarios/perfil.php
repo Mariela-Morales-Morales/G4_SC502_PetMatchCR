@@ -1,9 +1,7 @@
-
 <?php
 session_start();
 require_once "../config/conexion.php";
 
-// Comprobar que el usuario haya iniciado sesión
 if (!isset($_SESSION["id_usuario"])) {
     header("Location: inicioSesion.php");
     exit();
@@ -12,7 +10,6 @@ if (!isset($_SESSION["id_usuario"])) {
 $idUsuario = $_SESSION["id_usuario"];
 $mensaje = "";
 
-// Actualizar información personal
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     $nombre = trim($_POST["nombre"] ?? "");
@@ -20,16 +17,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $correo = trim($_POST["correo"] ?? "");
 
     if ($nombre === "" || $telefono === "" || $correo === "") {
-
         $mensaje = "Todos los campos son obligatorios.";
 
     } elseif (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
-
         $mensaje = "El correo electrónico no es válido.";
 
     } else {
 
-        // Comprobar que el correo no pertenezca a otro usuario
         $sql = "SELECT id_usuario
                 FROM usuarios
                 WHERE correo = ? AND id_usuario != ?";
@@ -38,12 +32,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $consulta->execute([$correo, $idUsuario]);
 
         if ($consulta->fetch()) {
-
             $mensaje = "Este correo ya pertenece a otro usuario.";
 
         } else {
 
-            // Actualizar datos
             $sql = "UPDATE usuarios
                     SET nombre = ?, telefono = ?, correo = ?
                     WHERE id_usuario = ?";
@@ -57,22 +49,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $idUsuario
             ])) {
 
-                // Actualizar datos de la sesión
                 $_SESSION["nombre"] = $nombre;
                 $_SESSION["correo"] = $correo;
 
                 $mensaje = "¡Tu perfil se actualizó correctamente!";
 
             } else {
-
                 $mensaje = "No fue posible actualizar tu perfil.";
-
             }
         }
     }
 }
 
-// Consultar información actualizada
 $sql = "SELECT id_usuario, nombre, correo, telefono, rol
         FROM usuarios
         WHERE id_usuario = ?";
@@ -93,7 +81,6 @@ if (!$usuario) {
 <html lang="es">
 
 <head>
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -102,7 +89,6 @@ if (!$usuario) {
     <link rel="icon" href="../img/logos/05_Favicon_PetMatchCR.png">
     <link rel="stylesheet" href="../css/usuariosMascotas.css">
     <link rel="stylesheet" href="../css/estilos.css">
-
 </head>
 
 <body>
@@ -119,7 +105,7 @@ if (!$usuario) {
         <ul class="menu">
             <li><a href="../index.html">Inicio</a></li>
             <li><a href="../catalogo/index.php">Mascotas</a></li>
-            <li><a href="../adopciones/solicitar-adopcion.html">Adoptar</a></li>
+            <li><a href="../adopciones/solicitar-adopcion.php">Adoptar</a></li>
             <li><a href="../index.html#adopcion">Sobre la adopción</a></li>
             <li><a href="perfil.php" class="activo">Mi perfil</a></li>
             <li><a href="../index.html#contacto">Contacto</a></li>
@@ -193,19 +179,17 @@ if (!$usuario) {
                     </li>
 
                     <li>
-                        <a href="../adopciones/mis-solicitudes.html">
+                        <a href="../adopciones/mis-solicitudes.php">
                             Mis solicitudes de adopción
                         </a>
                     </li>
 
                     <?php if ($usuario["rol"] === "Administrador"): ?>
-
                         <li>
                             <a href="../administracion/usuarios.php">
                                 Administrar usuarios
                             </a>
                         </li>
-
                     <?php endif; ?>
 
                     <li>
@@ -222,7 +206,7 @@ if (!$usuario) {
 
                 <h2>Información personal</h2>
 
-                <form method="POST" action="" class="formulario">
+                <form method="POST" action="perfil.php" class="formulario">
 
                     <div class="campo completo">
 

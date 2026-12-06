@@ -57,3 +57,28 @@ SELECT id_especie, COUNT(*) AS cantidad FROM mascotas GROUP BY id_especie;
 SELECT DISTINCT raza FROM mascotas ORDER BY raza;
 SELECT * FROM mascotas;
 SELECT * FROM usuarios;
+
+
+SHOW INDEX FROM usuarios;
+
+
+ALTER TABLE usuarios
+DROP INDEX correo_unico;
+
+
+SELECT * FROM solicitudes_adopcion;
+
+SELECT id_usuario, nombre, correo, rol
+FROM usuarios;
+
+SELECT id_usuario, nombre, correo, rol
+FROM usuarios
+WHERE rol = 'Rescatista';
+
+SELECT id_usuario, correo, contrasena
+FROM usuarios
+WHERE id_usuario = 1;
+
+
+SELECT id_solicitud, estado_solicitud
+FROM solicitudes_adopcion;
