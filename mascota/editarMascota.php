@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 
@@ -6,9 +5,12 @@ require_once "../config/conexion.php";
 require_once "../config/mascotas.php";
 
 if (!isset($_SESSION["id_usuario"])) {
-    header("Location: inicioSesion.php");
+    header("Location: ../usuarios/inicioSesion.php");
     exit();
 }
+
+require_once "../adopciones/funciones-adopciones.php";
+exigirRol("Rescatista", $conexion);
 
 $id = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
 
@@ -35,7 +37,11 @@ $especies = $conexion->query(
 $mensaje = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $foto = null;
     try {
+        if (!validarToken()) {
+            throw new Exception("La sesión del formulario expiró. Intenta nuevamente.");
+        }
         $nombre = trim($_POST["nombre"] ?? "");
         $idEspecie = (int)($_POST["id_especie"] ?? 0);
         $raza = trim($_POST["raza"] ?? "");
@@ -69,6 +75,20 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             throw new Exception("Tamaño no válido.");
         }
 
+        if ($estado === "Disponible") {
+            $consulta = $conexion->prepare("SELECT id_solicitud FROM solicitudes_adopcion WHERE id_mascota = ? AND estado_solicitud = 'Aprobada'");
+            $consulta->execute([$id]);
+            if ($consulta->fetch()) {
+                throw new Exception("No se puede cambiar a Disponible porque existe una solicitud aprobada.");
+            }
+        }
+
+        if (!in_array($ubicacion, ["San José", "Alajuela", "Cartago", "Heredia", "Guanacaste", "Puntarenas", "Limón"], true) ||
+            !in_array($vacunas, ["", "Al día", "Incompletas", "Sin vacunas"], true) ||
+            !in_array($esterilizada, ["", "Sí", "No"], true)) {
+            throw new Exception("Revisa los datos seleccionados.");
+        }
+
         $foto = guardarFotografiaMascota(
             $_FILES["fotografia"] ?? null,
             $mascota["fotografia"]
@@ -91,11 +111,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $id, $_SESSION["id_usuario"]
         ]);
 
+        if ($foto !== $mascota["fotografia"]) {
+            eliminarFotografiaMascota($mascota["fotografia"]);
+        }
         header("Location: publicaciones.php?actualizado=1");
         exit();
 
     } catch (Exception $e) {
-        $mensaje = $e->getMessage();
+        if ($foto !== $mascota["fotografia"]) {
+            eliminarFotografiaMascota($foto);
+        }
+        $mensaje = $e instanceof PDOException ? "No fue posible guardar la publicación." : $e->getMessage();
     }
 }
 
@@ -145,6 +171,7 @@ function h($valor) {
         <?php endif; ?>
 
         <form method="POST" enctype="multipart/form-data" class="formulario">
+            <input type="hidden" name="token" value="<?= escapar(obtenerToken()) ?>">
 
             <div class="campo">
                 <label>Nombre *</label>

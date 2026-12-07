@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 
@@ -6,9 +5,12 @@ require_once "../config/conexion.php";
 require_once "../config/mascotas.php";
 
 if (!isset($_SESSION["id_usuario"])) {
-    header("Location: inicioSesion.php");
+    header("Location: ../usuarios/inicioSesion.php");
     exit();
 }
+
+require_once "../adopciones/funciones-adopciones.php";
+exigirRol("Rescatista", $conexion);
 
 $mensaje = "";
 
@@ -18,7 +20,11 @@ $consultaEspecies = $conexion->query(
 $especies = $consultaEspecies->fetchAll();
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $foto = null;
     try {
+        if (!validarToken()) {
+            throw new Exception("La sesión del formulario expiró. Intenta nuevamente.");
+        }
         $nombre = trim($_POST["nombre"] ?? "");
         $idEspecie = (int)($_POST["id_especie"] ?? 0);
         $raza = trim($_POST["raza"] ?? "");
@@ -50,6 +56,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         if (!in_array($tamano, ["Pequeño", "Mediano", "Grande"], true)) {
             throw new Exception("El tamaño seleccionado no es válido.");
+        }
+
+        if (!in_array($ubicacion, ["San José", "Alajuela", "Cartago", "Heredia", "Guanacaste", "Puntarenas", "Limón"], true) ||
+            !in_array($vacunas, ["", "Al día", "Incompletas", "Sin vacunas"], true) ||
+            !in_array($esterilizada, ["", "Sí", "No"], true)) {
+            throw new Exception("Revisa los datos seleccionados.");
         }
 
         $foto = guardarFotografiaMascota($_FILES["fotografia"] ?? null);
@@ -85,7 +97,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         exit();
 
     } catch (Exception $e) {
-        $mensaje = $e->getMessage();
+        eliminarFotografiaMascota($foto);
+        $mensaje = $e instanceof PDOException ? "No fue posible guardar la publicación." : $e->getMessage();
     }
 }
 ?>
@@ -133,6 +146,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         <form class="formulario" method="POST"
               enctype="multipart/form-data">
+            <input type="hidden" name="token" value="<?= escapar(obtenerToken()) ?>">
 
             <div class="campo">
                 <label>Nombre *</label>

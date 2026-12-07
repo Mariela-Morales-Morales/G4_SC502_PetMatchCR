@@ -1,12 +1,14 @@
-
 <?php
 session_start();
 require_once "../config/conexion.php";
 
 if (!isset($_SESSION["id_usuario"])) {
-    header("Location: inicioSesion.php");
+    header("Location: ../usuarios/inicioSesion.php");
     exit();
 }
+
+require_once "../adopciones/funciones-adopciones.php";
+exigirRol("Rescatista", $conexion);
 
 $sql = "SELECT m.*, e.nombre_especie
         FROM mascotas m
@@ -77,6 +79,12 @@ function h($valor) {
         <p class="mensaje">La publicación fue eliminada.</p>
     <?php endif; ?>
 
+    <?php if (isset($_GET["error"]) && $_GET["error"] === "solicitudes"): ?>
+        <p class="mensaje">No se puede eliminar una mascota con solicitudes de adopción. Se conserva su historial.</p>
+    <?php elseif (isset($_GET["error"])): ?>
+        <p class="mensaje">No fue posible eliminar la publicación.</p>
+    <?php endif; ?>
+
     <?php if (count($mascotas) > 0): ?>
 
         <div class="cuadricula-publicaciones">
@@ -110,6 +118,7 @@ function h($valor) {
                         <form method="POST" action="eliminarMascota.php"
                               onsubmit="return confirm('¿Seguro que deseas eliminar esta publicación?');">
 
+                            <input type="hidden" name="token" value="<?= h(obtenerToken()) ?>">
                             <input type="hidden" name="id_mascota"
                                    value="<?= (int)$mascota["id_mascota"] ?>">
 

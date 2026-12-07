@@ -1,4 +1,3 @@
-
 <?php
 
 session_start();
@@ -12,5 +11,3 @@ session_destroy();
 // Regresar al inicio de sesión
 header("Location: inicioSesion.php");
 exit();
-
-?>

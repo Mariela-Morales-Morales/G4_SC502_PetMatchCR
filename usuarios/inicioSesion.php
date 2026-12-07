@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 require_once "../config/conexion.php";
@@ -87,7 +86,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <ul class="menu">
             <li><a href="../index.html">Inicio</a></li>
             <li><a href="../catalogo/index.php">Mascotas</a></li>
-            <li><a href="../adopciones/solicitar-adopcion.html">Adoptar</a></li>
+            <li><a href="../adopciones/solicitar-adopcion.php">Adoptar</a></li>
             <li><a href="../index.html#adopcion">Sobre la adopción</a></li>
             <li><a href="../index.html#contacto">Contacto</a></li>
         </ul>

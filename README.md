@@ -39,3 +39,14 @@ PetMatch CR utilizará una identidad visual moderna, cálida y amigable, que tra
 | Gris oscuro | `#2D2D2D` | Textos principales |
 | Blanco | `#FFFFFF` | Tarjetas y formularios |
 
+## Instalación local
+
+1. Iniciar Apache y MySQL (XAMPP).
+2. Colocar la carpeta del proyecto dentro de `htdocs` de Apache.
+3. En una base nueva, ejecutar `base_datos/petmatchcr.sql` y después `base_datos/01_datos_mascotas.sql` desde MySQL Workbench. No repetir los scripts sobre una base con datos existentes.
+4. Copiar `config/conexion_ejemplo.php` como `config/conexion.php` y configurar las credenciales locales. No subir ese archivo a GitHub.
+5. Abrir `http://localhost/G4_SC502_PetMatchCR/` (ajustar el nombre de carpeta si corresponde).
+6. Registrar tres cuentas de prueba con correos diferentes desde la aplicación. El registro asigna el rol Adoptante. En MySQL Workbench, consultar `SELECT id_usuario, correo, rol FROM usuarios;` y asignar los roles Rescatista y Administrador a las dos cuentas elegidas mediante `UPDATE usuarios SET rol = 'Rescatista' WHERE id_usuario = ...;` y `UPDATE usuarios SET rol = 'Administrador' WHERE id_usuario = ...;`, sustituyendo los puntos por los identificadores correctos. Cerrar sesión y volver a ingresar después de cambiar un rol.
+7. Para probar solicitudes recibidas, publicar una mascota con la cuenta Rescatista. Las 30 mascotas iniciales pertenecen a una cuenta de demostración sin acceso. No es necesario cambiar sus propietarios.
+8. Verificar que PHP pueda escribir en `uploads/mascotas/` para las fotografías nuevas. Mantener las imágenes y la base de datos al trasladar una instalación con publicaciones propias.
+

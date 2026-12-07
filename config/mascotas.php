@@ -1,4 +1,3 @@
-
 <?php
 
 function guardarFotografiaMascota($archivo, $fotografiaAnterior = null)
@@ -48,17 +47,15 @@ function guardarFotografiaMascota($archivo, $fotografiaAnterior = null)
         throw new Exception("No fue posible guardar la fotografía.");
     }
 
-    // Eliminar la fotografía anterior si estaba en nuestra carpeta.
-    if (
-        $fotografiaAnterior &&
-        strpos($fotografiaAnterior, "uploads/mascotas/") === 0
-    ) {
-        $rutaAnterior = __DIR__ . "/../" . $fotografiaAnterior;
+    return "uploads/mascotas/" . $nombreArchivo;
+}
 
-        if (is_file($rutaAnterior)) {
-            unlink($rutaAnterior);
+function eliminarFotografiaMascota($fotografia)
+{
+    if ($fotografia && strpos($fotografia, "uploads/mascotas/") === 0) {
+        $ruta = __DIR__ . "/../uploads/mascotas/" . basename($fotografia);
+        if (is_file($ruta)) {
+            unlink($ruta);
         }
     }
-
-    return "uploads/mascotas/" . $nombreArchivo;
 }

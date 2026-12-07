@@ -75,6 +75,7 @@ if (!$usuario) {
     header("Location: inicioSesion.php");
     exit();
 }
+$_SESSION["rol"] = $usuario["rol"];
 ?>
 
 <!DOCTYPE html>
@@ -105,7 +106,9 @@ if (!$usuario) {
         <ul class="menu">
             <li><a href="../index.html">Inicio</a></li>
             <li><a href="../catalogo/index.php">Mascotas</a></li>
-            <li><a href="../adopciones/solicitar-adopcion.php">Adoptar</a></li>
+            <?php if ($usuario["rol"] === "Adoptante"): ?>
+                <li><a href="../adopciones/solicitar-adopcion.php">Adoptar</a></li>
+            <?php endif; ?>
             <li><a href="../index.html#adopcion">Sobre la adopción</a></li>
             <li><a href="perfil.php" class="activo">Mi perfil</a></li>
             <li><a href="../index.html#contacto">Contacto</a></li>
@@ -166,30 +169,15 @@ if (!$usuario) {
                         <a href="perfil.php">Editar mis datos</a>
                     </li>
 
-                    <li>
-                        <a href="../mascota/registroMascota.php">
-                            Registrar una mascota
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="../mascota/publicaciones.php">
-                            Mis publicaciones
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="../adopciones/mis-solicitudes.php">
-                            Mis solicitudes de adopción
-                        </a>
-                    </li>
-
-                    <?php if ($usuario["rol"] === "Administrador"): ?>
-                        <li>
-                            <a href="../administracion/usuarios.php">
-                                Administrar usuarios
-                            </a>
-                        </li>
+                    <?php if ($usuario["rol"] === "Rescatista"): ?>
+                        <li><a href="../mascota/registroMascota.php">Registrar una mascota</a></li>
+                        <li><a href="../mascota/publicaciones.php">Mis publicaciones</a></li>
+                        <li><a href="../adopciones/solicitudes-recibidas.php">Solicitudes recibidas</a></li>
+                    <?php elseif ($usuario["rol"] === "Adoptante"): ?>
+                        <li><a href="../adopciones/solicitar-adopcion.php">Solicitar adopción</a></li>
+                        <li><a href="../adopciones/mis-solicitudes.php">Mis solicitudes de adopción</a></li>
+                    <?php elseif ($usuario["rol"] === "Administrador"): ?>
+                        <li><a href="../administracion/index.php">Panel administrativo</a></li>
                     <?php endif; ?>
 
                     <li>
