@@ -167,13 +167,13 @@ if (!$usuario) {
                     </li>
 
                     <li>
-                        <a href="../mascota/registroMascota.html">
+                        <a href="../mascota/registroMascota.php">
                             Registrar una mascota
                         </a>
                     </li>
 
                     <li>
-                        <a href="../mascota/publicaciones.html">
+                        <a href="../mascota/publicaciones.php">
                             Mis publicaciones
                         </a>
                     </li>
