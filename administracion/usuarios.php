@@ -1,31 +1,9 @@
-
 <?php
-
-session_start();
-require_once "../config/conexion.php";
-
-// Verificar que haya iniciado sesión
-if (!isset($_SESSION["id_usuario"])) {
-    header("Location: ../usuarios/inicioSesion.php");
-    exit();
-}
-
-// Verificar que sea administrador
-if ($_SESSION["rol"] !== "Administrador") {
-    http_response_code(403);
-    die("No tienes permisos para acceder a esta sección.");
-}
-
-// Consultar todos los usuarios
-$sql = "SELECT id_usuario, nombre, correo, telefono, rol
-        FROM usuarios
-        ORDER BY id_usuario DESC";
-
-$consulta = $conexion->query($sql);
-$usuarios = $consulta->fetchAll();
-
+require_once "funciones-admin.php";
+$opciones = ["Adoptante", "Rescatista", "Administrador"];
+actualizarAdmin("UPDATE usuarios SET rol = ? WHERE id_usuario = ? AND id_usuario <> ?", [$_SESSION["id_usuario"]], $opciones, "usuarios.php");
+$registros = $conexion->query("SELECT id_usuario, nombre, correo, telefono, rol FROM usuarios ORDER BY id_usuario DESC")->fetchAll();
 ?>
-
 <!DOCTYPE html>
 <html lang="es">
 
@@ -81,99 +59,15 @@ $usuarios = $consulta->fetchAll();
 </header>
 
 <main class="adopciones-contenedor">
-
-    <h1 class="adopciones-titulo">
-        Administración de usuarios
-    </h1>
-
-    <p class="adopciones-descripcion">
-        Consulta los usuarios registrados en PetMatch CR.
-    </p>
-
-    <nav class="adopciones-nav" aria-label="Administración">
-
-        <a href="index.html">Resumen</a>
-
-        <a href="usuarios.php" class="activo" aria-current="page">
-            Usuarios
-        </a>
-
-        <a href="mascotas.html">Mascotas</a>
-
-        <a href="solicitudes.html">Solicitudes</a>
-
-    </nav>
-
-    <section class="adopciones-tarjeta">
-
-        <h2>Usuarios registrados</h2>
-
-        <p>
-            Total de usuarios:
-            <strong><?= count($usuarios) ?></strong>
-        </p>
-
-        <div class="admin-tabla" tabindex="0">
-
-            <table>
-
-                <thead>
-
-                    <tr>
-                        <th>Nombre</th>
-                        <th>Correo</th>
-                        <th>Teléfono</th>
-                        <th>Rol</th>
-                    </tr>
-
-                </thead>
-
-                <tbody>
-
-                    <?php if (count($usuarios) > 0): ?>
-
-                        <?php foreach ($usuarios as $usuario): ?>
-
-                            <tr>
-
-                                <td>
-                                    <?= htmlspecialchars($usuario["nombre"]) ?>
-                                </td>
-
-                                <td>
-                                    <?= htmlspecialchars($usuario["correo"]) ?>
-                                </td>
-
-                                <td>
-                                    <?= htmlspecialchars($usuario["telefono"] ?? "") ?>
-                                </td>
-
-                                <td>
-                                    <?= htmlspecialchars($usuario["rol"]) ?>
-                                </td>
-
-                            </tr>
-
-                        <?php endforeach; ?>
-
-                    <?php else: ?>
-
-                        <tr>
-                            <td colspan="4">
-                                No hay usuarios registrados.
-                            </td>
-                        </tr>
-
-                    <?php endif; ?>
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-    </section>
-
+<h1 class="adopciones-titulo">Administración de usuarios</h1>
+<p class="adopciones-descripcion">Consulta usuarios y administra sus roles.</p>
+<nav class="adopciones-nav" aria-label="Administración"><a href="index.php">Resumen</a>
+<a href="usuarios.php" class="activo" aria-current="page">Usuarios</a>
+<a href="mascotas.php">Mascotas</a>
+<a href="solicitudes.php">Solicitudes</a>
+</nav>
+<?php if (isset($_GET["actualizado"])): ?><p class="adopciones-mensaje">Operación procesada.</p><?php endif; ?>
+<section class="adopciones-tarjeta"><div class="admin-tabla" tabindex="0"><table><thead><tr><th>Nombre</th><th>Correo</th><th>Teléfono</th><th>Rol</th><th>Acciones</th></tr></thead><tbody><?php foreach ($registros as $registro): ?><tr><td><?= escapar($registro["nombre"]) ?></td><td><?= escapar($registro["correo"]) ?></td><td><?= escapar($registro["telefono"]) ?></td><td><?= escapar($registro["rol"]) ?></td><td><?php if ((int)$registro["id_usuario"] === (int)$_SESSION["id_usuario"]): ?>Cuenta actual<?php else: ?><?php selectorAdmin($registro["id_usuario"], $registro["rol"], $opciones); ?><?php endif; ?></td></tr><?php endforeach; ?><?php if (!$registros): ?><tr><td colspan="5">No hay registros.</td></tr><?php endif; ?></tbody></table></div></section>
 </main>
 
 <footer class="pie-pagina" id="contacto">
