@@ -1,15 +1,14 @@
-
 <?php
 session_start();
 require_once "../config/conexion.php";
 
-// Si ya inició sesión, enviarlo a su perfil
 if (isset($_SESSION["id_usuario"])) {
     header("Location: perfil.php");
     exit();
 }
 
 $mensaje = "";
+$tipoMensaje = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
@@ -26,24 +25,23 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $contrasena === "" ||
         $confirmar === ""
     ) {
-
         $mensaje = "Todos los campos son obligatorios.";
+        $tipoMensaje = "error";
 
     } elseif (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
-
         $mensaje = "El correo electrónico no es válido.";
+        $tipoMensaje = "error";
 
     } elseif (strlen($contrasena) < 6) {
-
         $mensaje = "La contraseña debe tener al menos 6 caracteres.";
+        $tipoMensaje = "error";
 
     } elseif ($contrasena !== $confirmar) {
-
         $mensaje = "Las contraseñas no coinciden.";
+        $tipoMensaje = "error";
 
     } else {
 
-        // Comprobar si el correo ya existe
         $consulta = $conexion->prepare(
             "SELECT id_usuario FROM usuarios WHERE correo = ?"
         );
@@ -51,21 +49,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $consulta->execute([$correo]);
 
         if ($consulta->fetch()) {
-
             $mensaje = "Este correo ya se encuentra registrado.";
+            $tipoMensaje = "error";
 
         } else {
 
-            // Cifrar la contraseña
-            $claveSegura = password_hash(
-                $contrasena,
-                PASSWORD_DEFAULT
-            );
-
-            // Asignar el rol automáticamente
+            $claveSegura = password_hash($contrasena, PASSWORD_DEFAULT);
             $rol = "Adoptante";
 
-            // Registrar usuario
             $sql = "INSERT INTO usuarios
                     (nombre, correo, contrasena, telefono, rol)
                     VALUES (?, ?, ?, ?, ?)";
@@ -79,13 +70,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $telefono,
                 $rol
             ])) {
-
                 $mensaje = "¡Cuenta creada correctamente! Ya puedes iniciar sesión.";
-
+                $tipoMensaje = "exito";
             } else {
-
                 $mensaje = "No fue posible registrar el usuario.";
-
+                $tipoMensaje = "error";
             }
         }
     }
@@ -104,6 +93,35 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <link rel="icon" href="../img/logos/05_Favicon_PetMatchCR.png">
     <link rel="stylesheet" href="../css/usuariosMascotas.css">
     <link rel="stylesheet" href="../css/estilos.css">
+
+    <style>
+        .mensaje-registro {
+            padding: 14px 18px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .mensaje-registro.exito {
+            background-color: #e4f4e9;
+            color: #24643b;
+            border: 1px solid #a9d8b7;
+        }
+
+        .mensaje-registro.error {
+            background-color: #fdeaea;
+            color: #a52d2d;
+            border: 1px solid #edb5b5;
+        }
+
+        .mensaje-registro a {
+            display: inline-block;
+            margin-top: 8px;
+            color: inherit;
+            font-weight: bold;
+        }
+    </style>
 </head>
 
 <body>
@@ -119,7 +137,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <ul class="menu">
             <li><a href="../index.html">Inicio</a></li>
             <li><a href="../catalogo/index.php">Mascotas</a></li>
-            <li><a href="../adopciones/solicitar-adopcion.html">Adoptar</a></li>
+            <li><a href="../adopciones/solicitar-adopcion.php">Adoptar</a></li>
             <li><a href="../index.html#adopcion">Sobre la adopción</a></li>
             <li><a href="../index.html#contacto">Contacto</a></li>
         </ul>
@@ -150,6 +168,19 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         <section class="tarjeta-formulario">
 
+            <?php if ($mensaje !== ""): ?>
+
+                <div class="mensaje-registro <?= $tipoMensaje ?>" role="status">
+                    <?= htmlspecialchars($mensaje) ?>
+
+                    <?php if ($tipoMensaje === "exito"): ?>
+                        <br>
+                        <a href="inicioSesion.php">Iniciar sesión</a>
+                    <?php endif; ?>
+                </div>
+
+            <?php endif; ?>
+
             <form method="POST" action="" class="formulario">
 
                 <div class="campo">
@@ -165,7 +196,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 </div>
 
                 <div class="campo">
-
                     <label for="telefono">Teléfono</label>
 
                     <input
@@ -175,11 +205,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         placeholder="8888-8888"
                         value="<?= htmlspecialchars($_POST["telefono"] ?? "") ?>"
                         required>
-
                 </div>
 
                 <div class="campo completo">
-
                     <label for="correo">Correo electrónico</label>
 
                     <input
@@ -189,11 +217,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         placeholder="correo@ejemplo.com"
                         value="<?= htmlspecialchars($_POST["correo"] ?? "") ?>"
                         required>
-
                 </div>
 
                 <div class="campo">
-
                     <label for="contrasena">Contraseña</label>
 
                     <input
@@ -203,11 +229,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         minlength="6"
                         placeholder="Mínimo 6 caracteres"
                         required>
-
                 </div>
 
                 <div class="campo">
-
                     <label for="confirmar">Confirmar contraseña</label>
 
                     <input
@@ -217,7 +241,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         minlength="6"
                         placeholder="Repite tu contraseña"
                         required>
-
                 </div>
 
                 <div class="acciones-formulario">
@@ -233,14 +256,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 </div>
 
             </form>
-
-            <?php if ($mensaje !== ""): ?>
-
-                <p class="mensaje" role="status">
-                    <?= htmlspecialchars($mensaje) ?>
-                </p>
-
-            <?php endif; ?>
 
         </section>
 
