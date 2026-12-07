@@ -1,4 +1,5 @@
 <?php
+session_start();
 // PetMatch CR: catálogo conectado a MySQL.
 
 require_once "../config/conexion.php";
@@ -93,12 +94,23 @@ foreach ($mascotas as $mascota) {
             <ul class="menu">
                 <li><a href="../index.html">Inicio</a></li>
                 <li><a href="index.php" class="activo">Mascotas</a></li>
-                <li><a href="../adopciones/solicitar-adopcion.html">Adoptar</a></li>
+                <li><a href="../adopciones/solicitar-adopcion.php">Adoptar</a></li>
                 <li><a href="../index.html#adopcion">Sobre la adopción</a></li>
-                <li><a href="../usuarios/perfil.html">Mi perfil</a></li>
+                <li><a href="../usuarios/perfil.php">Mi perfil</a></li>
+                <?php if (($_SESSION["rol"] ?? "") === "Rescatista"): ?>
+                    <li><a href="../adopciones/solicitudes-recibidas.php">Solicitudes recibidas</a></li>
+                <?php elseif (($_SESSION["rol"] ?? "") === "Administrador"): ?>
+                    <li><a href="../administracion/index.php">Administración</a></li>
+                <?php elseif (($_SESSION["rol"] ?? "") === "Adoptante"): ?>
+                    <li><a href="../adopciones/mis-solicitudes.php">Mis solicitudes</a></li>
+                <?php endif; ?>
                 <li><a href="../index.html#contacto">Contacto</a></li>
             </ul>
-            <a href="../usuarios/inicioSesion.html" class="boton-ingresar">Ingresar</a>
+            <?php if (isset($_SESSION["id_usuario"])): ?>
+                <a href="../usuarios/cerrarSesion.php" class="boton-ingresar">Cerrar sesión</a>
+            <?php else: ?>
+                <a href="../usuarios/inicioSesion.php" class="boton-ingresar">Ingresar</a>
+            <?php endif; ?>
         </nav>
     </header>
 
@@ -212,8 +224,12 @@ foreach ($mascotas as $mascota) {
                     <?php foreach ($mascotasFiltradas as $mascota): ?>
                         <article class="tarjeta-mascota" id="mascota-<?= $mascota['id_mascota'] ?>">
                             <div class="foto-mascota">
+                                <?php if (!empty($mascota["fotografia"]) && file_exists("../" . $mascota["fotografia"])): ?>
                                 <img src="../<?= htmlspecialchars($mascota['fotografia']) ?>"
                                     alt="Fotografía de <?= htmlspecialchars($mascota['nombre']) ?>">
+                                <?php else: ?>
+                                    <p>Sin fotografía disponible</p>
+                                <?php endif; ?>
                                 <span class="estado-mascota">
                                     <?= htmlspecialchars($mascota['estado']) ?>
                                 </span>

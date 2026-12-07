@@ -4,7 +4,11 @@ $totales = [];
 foreach (["usuarios", "mascotas", "solicitudes_adopcion"] as $tabla) {
     $totales[$tabla] = (int)$conexion->query("SELECT COUNT(*) FROM " . $tabla)->fetchColumn();
 }
-$estados = $conexion->query("SELECT estado_solicitud, COUNT(*) AS cantidad FROM solicitudes_adopcion GROUP BY estado_solicitud")->fetchAll(PDO::FETCH_KEY_PAIR);
+$estados = [];
+$registros = $conexion->query("SELECT estado_solicitud, COUNT(*) AS cantidad FROM solicitudes_adopcion GROUP BY estado_solicitud")->fetchAll(PDO::FETCH_ASSOC);
+foreach ($registros as $registro) {
+    $estados[$registro["estado_solicitud"]] = $registro["cantidad"];
+}
 
 ?>
 <!DOCTYPE html>

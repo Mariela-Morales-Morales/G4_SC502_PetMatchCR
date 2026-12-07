@@ -1,7 +1,14 @@
 <?php
 require_once "funciones-admin.php";
 $opciones = ["Disponible", "En proceso"];
-actualizarAdmin("UPDATE mascotas SET estado = ? WHERE id_mascota = ?", [], $opciones, "mascotas.php");
+$mensaje = "";
+if ($_SERVER["REQUEST_METHOD"] === "POST" && ($_POST["valor"] ?? "") === "Disponible") {
+    if (!validarToken()) { http_response_code(403); exit("Solicitud inválida."); }
+    $consulta = $conexion->prepare("SELECT id_solicitud FROM solicitudes_adopcion WHERE id_mascota = ? AND estado_solicitud = 'Aprobada'");
+    $consulta->execute([$_POST["id"] ?? ""]);
+    if ($consulta->fetch()) { $mensaje = "La mascota tiene una solicitud aprobada."; }
+}
+if ($mensaje === "") actualizarAdmin($conexion, "UPDATE mascotas SET estado = ? WHERE id_mascota = ?", [], $opciones, "mascotas.php");
 $registros = $conexion->query("SELECT m.id_mascota, m.nombre, e.nombre_especie, u.nombre AS responsable, m.estado FROM mascotas m JOIN especies e ON e.id_especie = m.id_especie JOIN usuarios u ON u.id_usuario = m.id_usuario ORDER BY m.id_mascota DESC")->fetchAll();
 ?>
 <!DOCTYPE html>
@@ -65,6 +72,7 @@ $registros = $conexion->query("SELECT m.id_mascota, m.nombre, e.nombre_especie, 
 <a href="mascotas.php" class="activo" aria-current="page">Mascotas</a>
 <a href="solicitudes.php">Solicitudes</a>
 </nav>
+<?php if ($mensaje !== ""): ?><p class="adopciones-mensaje"><?= escapar($mensaje) ?></p><?php endif; ?>
 <?php if (isset($_GET["actualizado"])): ?><p class="adopciones-mensaje">Operación procesada.</p><?php endif; ?>
 <section class="adopciones-tarjeta"><div class="admin-tabla" tabindex="0"><table><thead><tr><th>Mascota</th><th>Especie</th><th>Responsable</th><th>Estado</th><th>Acciones</th></tr></thead><tbody><?php foreach ($registros as $registro): ?><tr><td><?= escapar($registro["nombre"]) ?></td><td><?= escapar($registro["nombre_especie"]) ?></td><td><?= escapar($registro["responsable"]) ?></td><td><?= escapar($registro["estado"]) ?></td><td><?php selectorAdmin($registro["id_mascota"], $registro["estado"], $opciones); ?></td></tr><?php endforeach; ?><?php if (!$registros): ?><tr><td colspan="5">No hay registros.</td></tr><?php endif; ?></tbody></table></div></section>
 </main>

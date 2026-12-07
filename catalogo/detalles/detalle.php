@@ -1,7 +1,5 @@
 <?php
-// PetMatch CR - Persona 1. Ficha de una mascota registrada en MySQL.
-// Basado en el ejemplo editar.php del profesor (semana 10).
-
+session_start();
 require_once "../../config/conexion.php";
 
 // Recibimos el identificador desde la dirección de la página.
@@ -56,10 +54,21 @@ $nombreResponsable = $usuario ? $usuario["nombre"] : "Sin responsable registrado
                 <li><a href="../index.php" class="activo">Mascotas</a></li>
                 <li><a href="../../adopciones/solicitar-adopcion.php">Adoptar</a></li>
                 <li><a href="../../index.html#adopcion">Sobre la adopción</a></li>
-                <li><a href="../../usuarios/perfil.html">Mi perfil</a></li>
+                <li><a href="../../usuarios/perfil.php">Mi perfil</a></li>
+                <?php if (($_SESSION["rol"] ?? "") === "Rescatista"): ?>
+                    <li><a href="../../adopciones/solicitudes-recibidas.php">Solicitudes recibidas</a></li>
+                <?php elseif (($_SESSION["rol"] ?? "") === "Administrador"): ?>
+                    <li><a href="../../administracion/index.php">Administración</a></li>
+                <?php elseif (($_SESSION["rol"] ?? "") === "Adoptante"): ?>
+                    <li><a href="../../adopciones/mis-solicitudes.php">Mis solicitudes</a></li>
+                <?php endif; ?>
                 <li><a href="../../index.html#contacto">Contacto</a></li>
             </ul>
-            <a href="../../usuarios/inicioSesion.html" class="boton-ingresar">Ingresar</a>
+            <?php if (isset($_SESSION["id_usuario"])): ?>
+                <a href="../../usuarios/cerrarSesion.php" class="boton-ingresar">Cerrar sesión</a>
+            <?php else: ?>
+                <a href="../../usuarios/inicioSesion.php" class="boton-ingresar">Ingresar</a>
+            <?php endif; ?>
         </nav>
     </header>
 
@@ -84,14 +93,19 @@ $nombreResponsable = $usuario ? $usuario["nombre"] : "Sin responsable registrado
                 </span>
             </div>
 
-            <!-- Las seis fotografías tienen la misma carpeta y nombre base. -->
             <section class="galeria-mascota" aria-label="Fotografías de <?= htmlspecialchars($mascota["nombre"]) ?>">
-                <?php for ($numero = 1; $numero <= 6; $numero++): ?>
-                    <img
-                        <?php if ($numero === 1): ?>class="foto-detalle-principal"<?php endif; ?>
-                        src="../../<?= htmlspecialchars(str_replace("-1.jpg", "-" . $numero . ".jpg", $mascota["fotografia"])) ?>"
-                        alt="<?= htmlspecialchars($mascota["nombre"]) ?>, fotografía <?= $numero ?>">
-                <?php endfor; ?>
+                <?php $foto = $mascota["fotografia"] ?? ""; ?>
+                <?php if ($foto !== "" && file_exists("../../" . $foto)): ?>
+                    <img class="foto-detalle-principal" src="../../<?= htmlspecialchars($foto) ?>" alt="<?= htmlspecialchars($mascota["nombre"]) ?>">
+                    <?php for ($numero = 2; $numero <= 6; $numero++): ?>
+                        <?php $adicional = str_replace("-1.jpg", "-" . $numero . ".jpg", $foto); ?>
+                        <?php if ($adicional !== $foto && file_exists("../../" . $adicional)): ?>
+                            <img src="../../<?= htmlspecialchars($adicional) ?>" alt="<?= htmlspecialchars($mascota["nombre"]) ?>, fotografía <?= $numero ?>">
+                        <?php endif; ?>
+                    <?php endfor; ?>
+                <?php else: ?>
+                    <p>Sin fotografías disponibles.</p>
+                <?php endif; ?>
             </section>
 
             <div class="informacion-detalle">
@@ -133,7 +147,7 @@ $nombreResponsable = $usuario ? $usuario["nombre"] : "Sin responsable registrado
                             Solicitar adopción
                         </a>
                         <p class="aviso-solicitud">
-                            Selecciona a <?= htmlspecialchars($mascota["nombre"]) ?> en el formulario de adopciones.
+                            Continúa al formulario de adopción de <?= htmlspecialchars($mascota["nombre"]) ?>.
                         </p>
                     <?php else: ?>
                         <p class="aviso-solicitud">Esta mascota ya tiene una solicitud de adopción en proceso.</p>

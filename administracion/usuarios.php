@@ -1,7 +1,7 @@
 <?php
 require_once "funciones-admin.php";
 $opciones = ["Adoptante", "Rescatista", "Administrador"];
-actualizarAdmin("UPDATE usuarios SET rol = ? WHERE id_usuario = ? AND id_usuario <> ?", [$_SESSION["id_usuario"]], $opciones, "usuarios.php");
+actualizarAdmin($conexion, "UPDATE usuarios SET rol = ? WHERE id_usuario = ? AND id_usuario <> ?", [$_SESSION["id_usuario"]], $opciones, "usuarios.php");
 $registros = $conexion->query("SELECT id_usuario, nombre, correo, telefono, rol FROM usuarios ORDER BY id_usuario DESC")->fetchAll();
 ?>
 <!DOCTYPE html>
@@ -39,7 +39,7 @@ $registros = $conexion->query("SELECT id_usuario, nombre, correo, telefono, rol 
             <li><a href="../catalogo/index.php">Mascotas</a></li>
 
             <li>
-                <a href="../adopciones/solicitar-adopcion.html">
+                <a href="../adopciones/solicitar-adopcion.php">
                     Adoptar
                 </a>
             </li>

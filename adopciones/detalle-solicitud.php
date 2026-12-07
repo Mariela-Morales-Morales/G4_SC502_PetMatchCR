@@ -2,68 +2,22 @@
 
 require_once "funciones-adopciones.php";
 
-exigirRol("Rescatista");
-
-$idRescatista = $_SESSION["id_usuario"];
-
-$idSolicitud = filter_var(
-    $_GET["id"] ?? "",
-    FILTER_VALIDATE_INT
-);
-
-if (!$idSolicitud) {
+exigirSesion();
+$idUsuario = $_SESSION["id_usuario"];
+$consultaRol = $conexion->prepare("SELECT rol FROM usuarios WHERE id_usuario = ?");
+$consultaRol->execute([$idUsuario]);
+$rol = $consultaRol->fetchColumn();
+if ($rol !== "Adoptante" && $rol !== "Rescatista") {
+    http_response_code(403);
+    exit("No tienes permisos para acceder a esta página.");
+}
+$esRescatista = $rol === "Rescatista";
+$paginaSolicitudes = $esRescatista ? "solicitudes-recibidas.php" : "mis-solicitudes.php";
+$idSolicitud = filter_var($_GET["id"] ?? "", FILTER_VALIDATE_INT);
+if (!$idSolicitud || $idSolicitud < 1) {
     exit("Solicitud no válida.");
 }
-
 $mensaje = "";
-
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-
-    if (!validarToken()) {
-
-        $mensaje = "Token de seguridad inválido. Recarga la página.";
-
-    } else {
-
-        $estado = $_POST["estado"] ?? "";
-
-        $estadosPermitidos = [
-            "Pendiente",
-            "En revisión",
-            "Aprobada",
-            "Rechazada"
-        ];
-
-        if (in_array($estado, $estadosPermitidos, true)) {
-
-            $sqlActualizar = "UPDATE solicitudes_adopcion s
-                              INNER JOIN mascotas m
-                                  ON s.id_mascota = m.id_mascota
-                              SET s.estado_solicitud = ?
-                              WHERE s.id_solicitud = ?
-                              AND m.id_usuario = ?";
-
-            $actualizar = $conexion->prepare($sqlActualizar);
-
-            $actualizar->execute([
-                $estado,
-                $idSolicitud,
-                $idRescatista
-            ]);
-
-            if ($actualizar->rowCount() > 0) {
-                $mensaje = "El estado de la solicitud fue actualizado.";
-            } else {
-                $mensaje = "No se realizaron cambios. Comprueba el estado actual.";
-            }
-
-        } else {
-
-            $mensaje = "El estado seleccionado no es válido.";
-
-        }
-    }
-}
 
 $sql = "SELECT
             s.id_solicitud,
@@ -84,13 +38,13 @@ $sql = "SELECT
         INNER JOIN mascotas m
             ON s.id_mascota = m.id_mascota
         WHERE s.id_solicitud = ?
-        AND m.id_usuario = ?";
+        AND " . ($esRescatista ? "m.id_usuario" : "s.id_usuario") . " = ?";
 
 $consulta = $conexion->prepare($sql);
 
 $consulta->execute([
     $idSolicitud,
-    $idRescatista
+    $idUsuario
 ]);
 
 $solicitud = $consulta->fetch(PDO::FETCH_ASSOC);
@@ -98,6 +52,19 @@ $solicitud = $consulta->fetch(PDO::FETCH_ASSOC);
 if (!$solicitud) {
     http_response_code(404);
     exit("No se encontró la solicitud o no tienes permisos para verla.");
+}
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    if (!$esRescatista || !validarToken()) {
+        http_response_code(403);
+        exit("No tienes permisos para realizar esta operación.");
+    }
+    $mensaje = cambiarEstadoSolicitud($conexion, $idSolicitud, $_POST["estado"] ?? "");
+    if ($mensaje === "") {
+        $mensaje = "El estado de la solicitud fue actualizado.";
+    }
+    $consulta->execute([$idSolicitud, $idUsuario]);
+    $solicitud = $consulta->fetch(PDO::FETCH_ASSOC);
 }
 
 ?>
@@ -132,7 +99,7 @@ if (!$solicitud) {
         <ul class="menu">
             <li><a href="../index.html">Inicio</a></li>
             <li><a href="../catalogo/index.php">Mascotas</a></li>
-            <li><a href="solicitudes-recibidas.php" class="activo">Solicitudes</a></li>
+            <li><a href="<?= escapar($paginaSolicitudes) ?>" class="activo">Solicitudes</a></li>
             <li><a href="../usuarios/perfil.php">Mi perfil</a></li>
         </ul>
 
@@ -151,14 +118,13 @@ if (!$solicitud) {
     </h1>
 
     <p class="adopciones-descripcion">
-        Consulta la información del adoptante y realiza
-        el seguimiento de la solicitud.
+        Consulta la información y el seguimiento de la solicitud.
     </p>
 
     <div class="adopciones-nav">
 
-        <a href="solicitudes-recibidas.php" class="activo">
-            Panel rescatista
+        <a href="<?= escapar($paginaSolicitudes) ?>" class="activo">
+            <?= $esRescatista ? "Panel rescatista" : "Mis solicitudes" ?>
         </a>
 
     </div>
@@ -228,6 +194,7 @@ if (!$solicitud) {
             <?= escapar($solicitud["estado_solicitud"]) ?>
         </p>
 
+        <?php if ($esRescatista): ?>
         <form method="POST" class="adopciones-formulario">
 
             <input type="hidden"
@@ -276,10 +243,11 @@ if (!$solicitud) {
             </div>
 
         </form>
+        <?php endif; ?>
 
     </article>
 
-    <a href="solicitudes-recibidas.php"
+    <a href="<?= escapar($paginaSolicitudes) ?>"
        class="adopciones-boton secundario">
 
         Volver a solicitudes

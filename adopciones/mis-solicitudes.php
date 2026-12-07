@@ -2,7 +2,7 @@
 
 require_once "funciones-adopciones.php";
 
-exigirRol("Adoptante");
+exigirRol("Adoptante", $conexion);
 
 $idUsuario = $_SESSION["id_usuario"];
 

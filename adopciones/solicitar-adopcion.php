@@ -2,7 +2,7 @@
 
 require_once "funciones-adopciones.php";
 
-exigirRol("Adoptante");
+exigirRol("Adoptante", $conexion);
 
 $mensaje = "";
 $tipoMensaje = "";
@@ -212,7 +212,7 @@ $mascotas = $consultaMascotas->fetchAll(PDO::FETCH_ASSOC);
                     <?php foreach ($mascotas as $mascota): ?>
 
                         <option value="<?= escapar($mascota["id_mascota"]) ?>"
-                            <?= (string)($_POST["id_mascota"] ?? "") ===
+                            <?= (string)($_POST["id_mascota"] ?? $_GET["id_mascota"] ?? "") ===
                                 (string)$mascota["id_mascota"] ? "selected" : "" ?>>
 
                             <?= escapar($mascota["nombre"]) ?>

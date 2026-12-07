@@ -1,13 +1,13 @@
 <?php
 require_once __DIR__ . "/../adopciones/funciones-adopciones.php";
-exigirRol("Administrador");
+exigirRol("Administrador", $conexion);
 $consulta = $conexion->prepare("SELECT rol FROM usuarios WHERE id_usuario = ?");
 $consulta->execute([$_SESSION["id_usuario"]]);
 if ($consulta->fetchColumn() !== "Administrador") {
     http_response_code(403);
     exit("No tienes permisos para acceder a esta página.");
 }
-function actualizarAdmin($sql, $valores, $permitidos, $pagina) {
+function actualizarAdmin($conexion, $sql, $valores, $permitidos, $pagina) {
     if ($_SERVER["REQUEST_METHOD"] !== "POST") return;
     if (!validarToken()) { http_response_code(403); exit("Solicitud inválida."); }
     $id = filter_var($_POST["id"] ?? null, FILTER_VALIDATE_INT);
@@ -15,7 +15,7 @@ function actualizarAdmin($sql, $valores, $permitidos, $pagina) {
     if (!$id || $id < 1 || !in_array($valor, $permitidos, true)) {
         http_response_code(400); exit("Datos inválidos.");
     }
-    $consulta = $GLOBALS["conexion"]->prepare($sql);
+    $consulta = $conexion->prepare($sql);
     $consulta->execute(array_merge([$valor, $id], $valores));
     header("Location: " . $pagina . "?actualizado=1");
     exit();
