@@ -1,0 +1,106 @@
+UNIVERSIDAD FIDÉLITAS
+SC-502 | AMBIENTE WEB CLIENTE/SERVIDOR
+PROYECTO PETMATCH CR | ENTREGA FINAL | GRUPO 4
+
+GUÍA DE INSTALACIÓN Y EJECUCIÓN
+=================================
+
+1. ARCHIVOS ENTREGADOS
+----------------------
+G4_SC502_PetMatchCR.zip (código fuente y recursos del proyecto)
+G4_SC502_LN_EntregaFinal.pdf (documentación IEEE y evidencias)
+00_Guia_Instalacion_PetMatchCR.txt
+
+Dentro de la carpeta base_datos/ se encuentran:
+  petmatchcr.sql
+  01_datos_mascotas.sql
+  02_usuarios_demo.sql
+
+2. REQUISITOS E INSTALACIÓN LOCAL
+---------------------------------
+- XAMPP (Apache y PHP con PDO para MySQL).
+- MySQL y MySQL Workbench.
+- Navegador web.
+
+1) Descomprimir el ZIP y colocar la carpeta G4_SC502_PetMatchCR
+   dentro de C:\xampp\htdocs\ (o la carpeta htdocs correspondiente).
+
+2) Iniciar Apache desde XAMPP y el servicio MySQL que se utilizará
+   para el proyecto. Si MySQL ya está activo, no iniciar otro servicio
+   en el mismo puerto.
+
+3. ORDEN DE EJECUCIÓN DE LOS SCRIPTS
+------------------------------------
+Desde MySQL Workbench, conectarse al servidor MySQL local y ejecutar
+los siguientes archivos de la carpeta base_datos/ en este orden:
+
+1) petmatchcr.sql — crea la base de datos petmatchcr, las tablas,
+   sus relaciones y las especies iniciales.
+
+2) 01_datos_mascotas.sql — carga las 30 mascotas de demostración
+   (20 perros y 10 gatos) y su usuario responsable simulado.
+
+3) 02_usuarios_demo.sql — crea las tres cuentas de prueba con sus
+   respectivos roles: Adoptante, Rescatista y Administrador.
+
+Ejecutar los scripts una sola vez sobre una instalación nueva.
+No volver a ejecutarlos sobre una base de datos con registros existentes.
+
+4. CONFIGURACIÓN DE LA CONEXIÓN
+-------------------------------
+Abrir el archivo config/conexion.php y ajustar los datos de conexión
+según la configuración del servidor MySQL local:
+
+  $host = "localhost";
+  $dbname = "petmatchcr";
+  $user = "root";
+  $password = "TU_CONTRASENA";
+
+Sustituir TU_CONTRASENA por la contraseña local de MySQL. Si el usuario
+no tiene contraseña, utilizar "". Ajustar también el usuario si corresponde.
+Si MySQL utiliza un puerto distinto de 3306, indicarlo en la cadena PDO.
+
+Si el archivo conexion.php no existe, copiar conexion_ejemplo.php
+con el nombre conexion.php y realizar la misma configuración.
+
+5. ACCESO A LA APLICACIÓN
+-------------------------
+Con Apache y MySQL activos, abrir en el navegador:
+
+http://localhost/G4_SC502_PetMatchCR/
+
+Si se utiliza otro nombre de carpeta o puerto de Apache, ajustar la URL.
+
+6. USUARIOS DE DEMOSTRACIÓN
+---------------------------
+Adoptante:
+  Correo: adoptante@petmatchcr.com
+
+Rescatista:
+  Correo: rescatista@petmatchcr.com
+
+Administrador:
+  Correo: admin@petmatchcr.com
+
+Contraseña para las tres cuentas: PetMatch2026!
+
+Estas cuentas se crean mediante 02_usuarios_demo.sql y son únicamente
+para pruebas locales. No es necesario registrarlas desde la aplicación.
+
+7. PRUEBA DE FUNCIONAMIENTO
+---------------------------
+1) Ingresar como Rescatista y registrar una mascota con su fotografía.
+2) Ingresar como Adoptante, buscar esa mascota en el catálogo y enviar
+   una solicitud de adopción. Consultarla en Mis solicitudes.
+3) Ingresar nuevamente como Rescatista, revisar la solicitud recibida
+   y actualizar su estado.
+4) Ingresar como Adoptante y comprobar el cambio de estado.
+5) Ingresar como Administrador y consultar el resumen, los usuarios,
+   las mascotas y las solicitudes registradas.
+
+Las 30 mascotas iniciales pertenecen a un usuario simulado. Para probar
+el módulo de solicitudes recibidas, utilizar una mascota publicada por
+la cuenta Rescatista Demo.
+
+La carpeta uploads/mascotas/ se crea al cargar nuevas fotografías.
+PHP debe tener permisos de escritura en la carpeta del proyecto.
