@@ -54,7 +54,7 @@ $nombreResponsable = $usuario ? $usuario["nombre"] : "Sin responsable registrado
             <ul class="menu">
                 <li><a href="../../index.html">Inicio</a></li>
                 <li><a href="../index.php" class="activo">Mascotas</a></li>
-                <li><a href="../../adopciones/solicitar-adopcion.html">Adoptar</a></li>
+                <li><a href="../../adopciones/solicitar-adopcion.php">Adoptar</a></li>
                 <li><a href="../../index.html#adopcion">Sobre la adopción</a></li>
                 <li><a href="../../usuarios/perfil.html">Mi perfil</a></li>
                 <li><a href="../../index.html#contacto">Contacto</a></li>
@@ -129,7 +129,7 @@ $nombreResponsable = $usuario ? $usuario["nombre"] : "Sin responsable registrado
                         <strong><?= htmlspecialchars($nombreResponsable) ?></strong>
                     </div>
                     <?php if ($mascota["estado"] === "Disponible"): ?>
-                        <a href="../../adopciones/solicitar-adopcion.html?id_mascota=<?= (int) $mascota["id_mascota"] ?>" class="boton-solicitar">
+                        <a href="../../adopciones/solicitar-adopcion.php?id_mascota=<?= (int) $mascota["id_mascota"] ?>" class="boton-solicitar">
                             Solicitar adopción
                         </a>
                         <p class="aviso-solicitud">
