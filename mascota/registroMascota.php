@@ -110,9 +110,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         <ul class="menu">
             <li><a href="../index.html">Inicio</a></li>
             <li><a href="../catalogo/index.php">Mascotas</a></li>
-            <li><a href="perfil.php">Mi perfil</a></li>
+            <li><a href="../usuarios/perfil.php">Mi perfil</a></li>
         </ul>
-        <a href="cerrarSesion.php" class="boton-ingresar">Cerrar sesión</a>
+        <a href="../usuarios/cerrarSesion.php" class="boton-ingresar">Cerrar sesión</a>
     </nav>
 </header>
 
