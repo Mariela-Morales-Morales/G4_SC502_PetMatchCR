@@ -50,3 +50,12 @@ PetMatch CR utilizará una identidad visual moderna, cálida y amigable, que tra
 7. Para probar solicitudes recibidas, publicar una mascota con la cuenta Rescatista. Las 30 mascotas iniciales pertenecen a una cuenta de demostración sin acceso. No es necesario cambiar sus propietarios.
 8. Verificar que PHP pueda escribir en `uploads/mascotas/` para las fotografías nuevas. Mantener las imágenes y la base de datos al trasladar una instalación con publicaciones propias.
 
+## Cuentas de demostración (solo entorno local)
+
+| Rol | Correo | Contraseña de prueba |
+|---|---|---|
+| Adoptante | `adoptante@petmatchcr.com` | `PetMatch2026!` |
+| Rescatista | `rescatista@petmatchcr.com` | `PetMatch2026!` |
+| Administrador | `admin@petmatchcr.com` | `PetMatch2026!` |
+
+No ejecutar el script de demostración en servidores públicos. Las credenciales son conocidas y no deben utilizarse para cuentas reales. El script guarda hashes de las contraseñas y no modifica la cuenta simulada ni las mascotas iniciales.
